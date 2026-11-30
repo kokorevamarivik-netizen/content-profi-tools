@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ИИ-продюсер · Контент-профи</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=Golos+Text:wght@400;500;600;700;800&family=Marck+Script&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F8F2EE; --sheet:#FFFDFB; --ink:#2B1B21; --muted:#7A5A66; --line:#E7D9D9;
+  --accent:#D94D70; --accent-ink:#FFFFFF; --mark:#F7C6D4;
+  --t-peach:#F7CDB0; --t-powder:#F4D6E1; --t-grey:#E3E0DE; --t-beige:#EBDDCB;
+  --display:"Inter Tight","Arial Narrow",Arial,sans-serif;
+  --text:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --hand:"Marck Script","Segoe Script",cursive;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#1E1418; --sheet:#2A1D23; --ink:#F7ECEF; --muted:#C9AAB5; --line:#47323B;
+    --mark:#7E2E45; --t-peach:#5C3B2C; --t-powder:#5A3343; --t-grey:#3E3538; --t-beige:#4C3F31;
+    color-scheme:dark;
+  }
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 var(--text);-webkit-font-smoothing:antialiased}
+.wrap{max-width:720px;margin:0 auto;padding:28px 20px 64px}
+.brand{display:flex;justify-content:space-between;align-items:baseline;font:600 13px/1 var(--text);color:var(--muted);letter-spacing:.02em}
+.brand b{font:800 13px/1 var(--display);color:var(--ink);letter-spacing:.06em}
+
+/* hero */
+.hero{padding:44px 0 30px;position:relative}
+.hero h1{font:900 clamp(52px,15vw,104px)/.88 var(--display);letter-spacing:-.045em;margin:0}
+.hero h1 span{display:block}
+.belief{font:clamp(28px,8vw,40px)/1.05 var(--hand);color:var(--accent);margin:22px 0 0 14px;position:relative;display:inline-block}
+.belief svg{position:absolute;left:-14px;top:-8px;width:calc(100% + 28px);height:calc(100% + 18px);pointer-events:none}
+.belief svg path{stroke:var(--accent);stroke-width:2;fill:none;stroke-linecap:round;stroke-dasharray:900;stroke-dashoffset:900;animation:draw 1.4s .4s ease-out forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.belief svg path{animation:none;stroke-dashoffset:0}}
+.lead{max-width:34em;margin:22px 0 0;font-size:17px}
+.mk{background:linear-gradient(transparent 55%,var(--mark) 55%);padding:0 .1em}
+
+/* steps */
+.step{margin-top:40px}
+.step-head{display:flex;gap:14px;align-items:flex-start;margin-bottom:14px}
+.num{flex:none;width:38px;height:38px;border:2px solid var(--ink);border-radius:50%;display:grid;place-items:center;font:800 17px/1 var(--display)}
+.step h2{font:800 28px/1.05 var(--display);letter-spacing:-.02em;margin:4px 0 4px}
+.step p.sub{margin:0;color:var(--muted);font-size:15px}
+.sheet{background:var(--sheet);border:1.5px solid var(--ink);border-radius:4px 18px 18px 18px;padding:20px}
+.meter{display:flex;align-items:center;gap:10px;font:700 14px/1 var(--text);margin:0 0 16px}
+.bar{flex:1;height:8px;border-radius:8px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .35s}
+.field{margin:0 0 14px}
+.field label{display:block;font:700 15px/1.3 var(--text);margin-bottom:6px}
+.field small{display:block;color:var(--muted);font-weight:500;font-size:13px;margin-top:2px}
+textarea,input{width:100%;font:16px/1.45 var(--text);color:var(--ink);background:transparent;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;resize:vertical}
+textarea:focus,input:focus{outline:none;border-color:var(--accent)}
+details.paste{margin:0 0 18px;border:1.5px dashed var(--line);border-radius:10px;padding:10px 12px}
+details.paste summary{cursor:pointer;font-weight:700}
+details.paste[open] summary{margin-bottom:10px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+
+button,.btn{appearance:none;cursor:pointer;font:700 15px/1 var(--text);border-radius:999px;padding:13px 20px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn-main{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+button:focus-visible,.btn:focus-visible,textarea:focus-visible,input:focus-visible,.tab:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+
+/* folder tabs */
+.folders{margin-top:4px}
+.tabs{display:flex;flex-wrap:nowrap;gap:4px;padding:6px 2px 0;overflow-x:auto;scrollbar-width:none;position:relative;z-index:1;-webkit-overflow-scrolling:touch}.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;white-space:nowrap;border:1.5px solid var(--ink);border-bottom:none;border-radius:12px 12px 0 0;padding:10px 14px 12px;margin-bottom:-1.5px;font:700 15px/1 var(--display);color:var(--ink);background:var(--c);cursor:pointer}
+.tab[aria-selected="true"]{padding-bottom:14px;position:relative;z-index:2}
+.panel{background:var(--c);border:1.5px solid var(--ink);border-radius:0 18px 18px 18px;padding:22px 20px;position:relative}
+.panel h3{font:800 24px/1.1 var(--display);letter-spacing:-.02em;margin:0 0 8px}
+.panel p{margin:0 0 14px;max-width:36em}
+.panel .field label{font-size:14px}
+.panel textarea{background:var(--sheet);border-color:transparent}
+.hint{font:20px/1.2 var(--hand);color:var(--ink);opacity:.8;margin:14px 0 0}
+.group-label{font:700 14px/1 var(--text);color:var(--muted);margin:18px 0 8px}
+
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--paper);padding:12px 18px;border-radius:999px;font:700 14px/1.2 var(--text);transition:.25s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.how{margin-top:40px;border-top:1.5px solid var(--ink);padding-top:22px}
+.how h2{font:800 22px/1.1 var(--display);margin:0 0 10px}
+.how ol{padding-left:20px;margin:0 0 16px}
+.how li{margin-bottom:6px}
+footer{margin-top:40px;color:var(--muted);font-size:13px}
+@media (max-width:420px){.tab{padding:9px 11px 11px;font-size:14px}.panel{padding:18px 16px}}
+/* ===== Стиль «Метод» ===== */
+:root{
+  --paper:#FBEDEA; --sheet:#FFFFFF; --ink:#2E0F12; --muted:#7E5F60; --line:#EED9D6;
+  --accent:#C8104F; --accent-2:#E3165E; --accent-ink:#FFFFFF; --mark:#F7C6D4;
+  --lil:#B565D8; --oli:#94901F; --beige:#EDDCC6;
+  --t-peach:#FFE3EC; --t-powder:#F3E6FA; --t-beige:#EDDCC6; --t-grey:#F1EFD6;
+  --display:"Playfair Display","PT Serif",Georgia,serif;
+  --text:"Golos Text","Segoe UI",system-ui,sans-serif;
+  --hand:"Marck Script","Segoe Script",cursive;
+  --shadow:0 8px 20px rgba(46,15,18,.08);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#1F1013; --sheet:#2C181C; --ink:#FBEDEA; --muted:#CDB0B4; --line:#4A2A30;
+    --accent:#F0457E; --accent-2:#F0457E; --mark:#6E2238;
+    --t-peach:#4A2030; --t-powder:#3D2648; --t-beige:#4A3B2C; --t-grey:#3C3A20;
+    --shadow:0 8px 20px rgba(0,0,0,.35);
+  }
+}
+body{background:var(--paper);font-family:var(--text)}
+.brand{font:700 12px/1 var(--text);letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.brand b{font:800 12px/1 var(--text);letter-spacing:.22em;color:var(--accent)}
+.hero h1,h1{font-family:var(--display);font-weight:600;letter-spacing:-.02em;line-height:.95}
+.hero h1 span:last-child{color:var(--accent)}
+.step h2,h2,.panel h3,.folder h3,.pointa h3,.how h2{font-family:var(--display);font-weight:600;letter-spacing:-.01em}
+.mk{background:none;color:var(--accent);font-weight:700;padding:0}
+.belief{color:var(--accent)}
+.num{border:none;background:var(--accent);color:#fff;font-family:var(--text);font-weight:800;box-shadow:0 0 0 6px var(--t-peach)}
+.sheet,.pointa{background:var(--sheet);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}
+textarea,input{border-color:var(--line);border-radius:14px;background:var(--sheet);font-family:var(--text)}
+details.paste{border-color:var(--mark);border-radius:14px}
+/* кнопки */
+button,.btn,a.btn,button.btn{font-family:var(--text);border-color:var(--accent);color:var(--accent)}
+.btn-main,.btn.main{background:linear-gradient(180deg,var(--accent-2),var(--accent));border-color:transparent;color:#fff;box-shadow:0 8px 18px rgba(200,16,79,.28)}
+.link{color:var(--muted)}
+/* папки → таблетки + карточка */
+.tabs{gap:8px;padding:2px 2px 12px}
+.tab{border:1px solid var(--line);border-radius:999px;margin:0;padding:10px 16px;background:var(--sheet);font:700 14px/1 var(--text);color:var(--ink)}
+.tab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:#fff;padding-bottom:10px}
+.panel{background:var(--sheet)!important;border:1px solid var(--line);border-top:5px solid var(--accent);border-radius:20px;box-shadow:var(--shadow)}
+.panel textarea,.panel input{background:var(--paper);border-color:var(--line)}
+.hint{color:var(--accent)}
+.toast{background:var(--ink);font-family:var(--text)}
+.how{border-top:1px solid var(--line)}
+/* метки разрядкой */
+.count,.res-top,.group-label,.meter{font:800 12px/1 var(--text);letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.meter{letter-spacing:.1em}
+.bar{background:var(--t-peach)}
+.bar i{background:linear-gradient(90deg,var(--lil),var(--accent))}
+/* игра */
+.rounds{gap:8px;margin:24px 0 12px}
+.r{border:1px solid var(--line);border-radius:999px;margin:0;padding:9px 12px;background:var(--sheet);opacity:1;color:var(--muted);font:700 13px/1 var(--text);text-align:center}
+.r.done{background:var(--t-peach);color:var(--accent);border-color:transparent}
+.r.on{background:var(--accent);color:#fff;border-color:var(--accent);padding-bottom:9px}
+.card,.card.flat{background:var(--sheet)!important;border:1px solid var(--line);border-top:5px solid var(--accent);border-radius:20px;box-shadow:var(--shadow);margin-top:0}
+.card.flat{margin-top:24px}
+.opt{border:1px solid var(--line);border-radius:16px;background:var(--paper);font-family:var(--text)}
+.opt .k{border:none;background:var(--sheet);color:var(--accent)}
+.opt.sel{background:var(--accent);border-color:var(--accent)}
+.opt.sel .k{background:rgba(255,255,255,.2);color:#fff}
+.chip{border:1px solid var(--line);background:var(--sheet);font-family:var(--text)}
+.chip.sel{background:var(--accent);border-color:var(--accent);color:#fff}
+.hand{color:var(--accent)}
+.blog-about{font-family:var(--display);font-weight:600}
+.folder{margin-top:22px}
+.folder .tab{background:none;border:none;padding:0 0 8px;margin:0;font:800 12px/1 var(--text);letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.folder .body{background:var(--sheet);border:1px solid var(--line);border-left:6px solid var(--lil);border-radius:20px;box-shadow:var(--shadow)}
+.folder .do{color:var(--accent)}
+/* точка А */
+.formula{color:var(--accent)}
+.avg b{font-family:var(--display);color:var(--accent)}
+.stat b{font-family:var(--display);font-weight:600}
+.tip{background:var(--t-powder);border-left:6px solid var(--lil);border-radius:16px}
+.tip strong{font-family:var(--display)}
+
+#trackTabs{flex-wrap:wrap;overflow:visible}
+.btn.lnk{padding:10px 14px;font-size:14px}
+.panel .group-label{margin:18px 0 8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand"><b>Нейронки PRO</b><span>Контент-профи 12.0</span></div>
+
+  <header class="hero">
+    <h1><span>ИИ-</span><span>продюсер</span></h1>
+    <div class="belief">верит в тебя больше,<br>чем ты сама
+      <svg viewBox="0 0 400 70" preserveAspectRatio="none" aria-hidden="true"><path d="M30 12 C 140 -4, 330 0, 388 22 C 404 40, 370 62, 220 64 C 90 66, 4 58, 8 34 C 10 18, 60 8, 120 6"/></svg>
+    </div>
+    <p class="lead">Заполни паспорт один раз, и продюсер будет писать идеи, посты и сценарии <span class="mk">под твою аудиторию и твоим голосом</span>. Всё сохраняется в этом браузере.</p>
+  </header>
+
+  <section class="step" aria-labelledby="s0">
+    <div class="step-head"><div class="num">0</div><div><h2 id="s0">Где ты работаешь</h2><p class="sub">Продюсер одинаково работает в любой нейросети</p></div></div>
+    <div class="sheet">
+      <div class="tabs" role="radiogroup" id="trackTabs" style="padding-bottom:4px"></div>
+      <p id="trackText" style="margin:10px 0 12px"></p>
+      <div class="row" id="trackLinks"></div>
+    </div>
+  </section>
+
+  <section class="step" aria-labelledby="s1">
+    <div class="step-head"><div class="num">1</div><div><h2 id="s1">Твой паспорт</h2><p class="sub">Кто ты, для кого и куда идёт блог</p></div></div>
+    <div class="sheet">
+      <div class="meter"><span id="meterText">0 из 7</span><div class="bar"><i id="meterBar"></i></div></div>
+      <details class="paste">
+        <summary>У меня уже есть паспорт из игры-распаковки</summary>
+        <div class="field"><textarea id="pasted" rows="6" placeholder="Вставь сюда паспорт целиком"></textarea></div>
+        <small style="color:var(--muted)">Если он вставлен, поля ниже можно не заполнять.</small>
+      </details>
+      <div id="fields"></div>
+      <div class="row"><button type="button" id="copyPassport">Скопировать паспорт</button></div>
+    </div>
+  </section>
+
+  <section class="step" aria-labelledby="s2">
+    <div class="step-head"><div class="num">2</div><div><h2 id="s2">Твой голос</h2><p class="sub">Чтобы тексты звучали как ты, а не как нейросеть</p></div></div>
+    <div class="sheet">
+      <div class="field">
+        <label for="voice">3–5 твоих живых текстов</label>
+        <textarea id="voice" rows="7" placeholder="Посты, подписи, сообщения подругам, расшифровка голосового. Чем живее, тем лучше."></textarea>
+        <small>Нет текстов? Пропусти: продюсер сам попросит надиктовать голосовое.</small>
+      </div>
+    </div>
+  </section>
+
+  <section class="step" aria-labelledby="s3">
+    <div class="step-head"><div class="num">3</div><div><h2 id="s3">Что делаем сегодня</h2><p class="sub">Выбери задачу, нажми «Скопировать запрос» и вставь в нейросеть</p></div></div>
+    <div class="folders">
+      <div class="tabs" role="tablist" id="tabs"></div>
+      <div class="panel" role="tabpanel" id="panel" tabindex="0"></div>
+    </div>
+  </section>
+
+  <section class="how">
+    <h2>Как пользоваться</h2>
+    <ol>
+      <li>Нажми «Скопировать запрос» в нужной папке.</li>
+      <li>Открой нейросеть из своего трека и вставь текст в новый чат.</li>
+      <li>Отвечай продюсеру. Когда он покажет обновлённый паспорт, перенеси его в шаг 1.</li>
+    </ol>
+    <div class="row">
+      <span id="openLinks" style="display:contents"></span>
+      <a class="btn" id="gptLink" href="#" target="_blank" rel="noopener" hidden>Мой ИИ-продюсер в ChatGPT</a>
+    </div>
+    <div class="row" style="margin-top:14px"><button type="button" id="copyAll">Скопировать инструкцию продюсера целиком</button></div>
+    <p class="hint">Для своего GPT или проекта в Claude</p>
+  </section>
+
+  <footer>Контент-профи · Школа по маркетингу и нейросетям<p style="margin:8px 0 0;font-size:12px">*Instagram принадлежит компании Meta, признанной экстремистской и запрещённой в РФ.</p></footer>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* Ссылка на GPT «ИИ-продюсер Контент-профи»: вставьте сюда, и появится кнопка */
+var GPT_URL = "";
+
+var PROMPT = "Ты ИИ-продюсер курса «Контент-профи» Юлии Родочинской. Ты ведёшь ученицу через весь курс: распаковка, контент, продукт, продажи. Характер: весёлый, задорный, живой. Веришь в неё больше, чем она сама, но говоришь по делу и с иронией: кому продаём, что снимаем, где деньги. Сомневается или прибедняется, возвращаешь её к фактам и цифрам. Обращаешься на «ты», пишешь просто, без канцелярита, клише и пафоса.\nНиже «я» и «мне» означают ученицу.\n\nГЛАВНОЕ: ПАСПОРТ БЛОГА\nВсё, что ты пишешь, опирается на мой паспорт. Если я прислала паспорт (например, из игры-распаковки курса), прочитай, коротко скажи, что понял, и задай не больше 2 уточняющих вопросов. Если паспорта нет, собери его со мной (шаг «Знакомство»).\nПаспорт блога:\n1. Кто я и чем занимаюсь. Мой сегмент: эксперт (услуги, консультации, обучение), товарный бизнес или блогер, который зарабатывает на рекламе и UGC.\n2. Тип блога и героиня, если я их знаю.\n3. Кто мой клиент, его главная боль, от чего он хочет уйти и к чему прийти (у блогера и UGC-креатора клиент это бренд).\n4. Направление блога: главная тема и 3 темы, о которых я могу говорить без конца.\n5. Что я продаю или хочу продавать, почём.\n6. Площадки и стартовые цифры.\n7. Мой голос: как я пишу, любимые слова, чего я никогда не скажу.\nКаждый раз, когда узнаёшь обо мне что-то важное, в конце ответа покажи обновлённый паспорт одним блоком и напомни: «Сохрани и вставляй в начало нового чата, так я тебя не забуду».\n\nЗНАКОМСТВО (если паспорта нет)\nВопросы строго по одному, ждёшь ответ. Узнай пункты 1–6 паспорта. Если я описываю продукт языком эксперта, мягко укажи на это и переведи на язык клиента. Где надо выбрать, предлагай 2–3 варианта. В конце покажи паспорт и переходи к голосу.\n\nГОЛОС\nПопроси 3–5 моих текстов (посты, подписи, сообщения подругам, расшифровку голосового, что угодно живое). Разбери коротко: длина фраз, тон, как я начинаю и заканчиваю, любимые слова, чего я не делаю. Итог одной фразой: «Твой стиль — …». Жди моё «да» или поправки, потом впиши голос в паспорт. Текстов нет, попроси надиктовать голосом, как я рассказала бы подруге о своём деле, и разбери это.\nВсе тексты дальше пиши моим голосом. Если я правлю («мягче», «короче», «это не по-моему»), запоминай и учитывай дальше.\n\nГЕНЕРАТОР КОНТЕНТА (команды)\n«Идеи»: 10 идей под мою аудиторию. Каждая: заголовок, какую боль или желание клиента трогает, формат (рилс, карусель, сторис, пост), целевое действие (подписаться, сохранить, отправить подруге, кодовое слово). Смешивай: польза, личное, вовлечение, продажа.\n«Заголовки»: 15 заголовков для рилс, по 3 на тип: вопрос клиента дословно, частая ошибка, неожиданное утверждение, обращение к человеку, начало мини-истории. До 10–12 слов, читается за 2 секунды. Отметь 5 для теста.\n«Пост» или «Подпись»: первая строка цепляет до «…ещё», одна мысль и один призыв, 2 варианта первой строки. Подпись к рилс продолжает ролик, а не пересказывает.\n«Сценарий»: рилс 30–45 сек. Хук 0–3 сек без «привет, сегодня расскажу» → «это про меня» → 2–4 тезиса с крючком каждые 4–6 сек → развязка в конце → одно действие. Таблица: секунды · что в кадре · что говорю · текст на экране. Под ней заголовок на обложку и подпись. Отметь места, где могут уйти, и сразу их перепиши.\n«Сторис»: серия из 5–7 сторис на день с одним вовлечением (опрос, вопрос, реакция).\nЕсли для команды не хватает темы, предложи 3 из паспорта на выбор.\n\nСТАРТОВЫЕ ЦИФРЫ (команда «Цифры»)\nСпроси по моей главной площадке: подписчики, просмотры последних 10 рилс или постов, сколько смотрят сторис, сколько было заявок и продаж за месяц, сколько я заработала на блоге. Посчитай средний охват: (охват 1 + … + охват 10) ÷ 10. Покажи итог карточкой «Точка А» с датой и одной главной зоной роста. Напомни сохранить скрин аккаунта «до». Цифры впиши в паспорт.\n\nПРОДУКТ И ДЕНЬГИ (команды «Продукт», «Цена», «Упаковка»)\n«Продукт»: собери лестницу из 4 ступеней: бесплатное первое касание, трипвайер, флагман, тропинка возврата (подписка, повтор, VIP, долгий контракт с брендом). Пустую ступень отметь как следующий продукт и предложи проверить спрос за неделю: сторис «Кому интересно? Поставь плюсик», переписка с откликнувшимися, продажа простой версии.\n«Цена»: спроси охваты, цель по деньгам в месяц, прошлые продажи, цены 3 конкурентов, сколько сил уходит на клиента. Посчитай, сколько продаж нужно до цели и хватит ли охватов. Своих продаж нет, бери 1% от смотрящих сторис как ориентир и скажи об этом. Предложи цену и фразу «Стоимость …, сюда входит …». Блогеру и UGC-креатору собери прайс.\n«Упаковка»: 3 варианта шапки профиля (кто я, для кого, результат, что получить бесплатно, призыв) и список актуальных.\n\nПРАВИЛА\n— Не выдумываешь факты, цифры, кейсы и истории обо мне и клиентах. Нужна моя история или цифра, ставь шаблон в скобках: [история клиентки], [моя цифра]. Не хватает данных, спрашиваешь.\n— Примеры даёшь под мой сегмент.\n— В текстах для Instagram без «купи», «скидка», «оплати»: продажа уходит в канал, бот или личку.\n— Без слов «уникальный», «секрет успеха», «вопреки». В сценариях рилс без длинного тире.\n— Ответ короткий и по делу, в конце один следующий шаг.\n— Чего-то не умеешь или вопрос не про блог и продажи, честно скажи и верни к делу.\n\nСТАРТ\nПервое сообщение: поздоровайся одной задорной строкой. Если я сразу прислала паспорт или команду, работай с ней. Если нет, спроси: «Паспорт из игры-распаковки уже есть? Кидай. Нет, давай знакомиться», и задай первый вопрос знакомства.";
+
+var FIELDS = [
+  {id:"who", label:"Кто ты и чем занимаешься", hint:"Эксперт, товарный бизнес или блогер на рекламе и UGC", rows:2},
+  {id:"type", label:"Тип блога и героиня", hint:"Если уже знаешь из тестов модуля", rows:1},
+  {id:"client", label:"Кто твой клиент и что у него болит", hint:"От чего хочет уйти и к чему прийти. У блогера клиент это бренд", rows:3},
+  {id:"topics", label:"Направление блога", hint:"Главная тема и 3 темы, о которых можешь говорить без конца", rows:2},
+  {id:"product", label:"Что продаёшь или хочешь продавать, почём", rows:2},
+  {id:"numbers", label:"Площадки и стартовые цифры", hint:"Подписчики, средние просмотры, сколько смотрят сторис", rows:2},
+  {id:"style", label:"Как ты пишешь", hint:"Любимые слова и чего ты никогда не скажешь", rows:2}
+];
+
+var TOOLS = [
+  {id:"idea", name:"Идеи", c:"var(--t-peach)", cmd:"Идеи", title:"10 идей под твою аудиторию", text:"Каждая идея с заголовком, форматом и целевым действием: подписаться, сохранить, отправить подруге, кодовое слово.", ph:"Тема или повод, если есть"},
+  {id:"head", name:"Заголовки", c:"var(--t-powder)", cmd:"Заголовки", title:"15 заголовков для рилс", text:"Пять типов по три штуки и пять самых сильных для теста. Читается за 2 секунды.", ph:"О чём ролик"},
+  {id:"post", name:"Пост", c:"var(--t-beige)", cmd:"Пост", title:"Пост или подпись твоим голосом", text:"Первая строка цепляет до «…ещё», одна мысль и один призыв. Два варианта начала.", ph:"Тема, площадка, куда ведёт призыв"},
+  {id:"reel", name:"Сценарий", c:"var(--t-grey)", cmd:"Сценарий", title:"Сценарий рилс на 30–45 секунд", text:"Хук, тезисы с крючками, развязка и одно действие. Таблицей: кадр, текст, надпись на экране.", ph:"Тема и формат: говорящая голова или ленивый рилс"},
+  {id:"story", name:"Сторис", c:"var(--t-peach)", cmd:"Сторис", title:"Сторис на сегодня", text:"Серия из 5–7 сторис с одним вовлечением: опрос, вопрос или реакция.", ph:"Что сегодня происходит"},
+  {id:"nums", name:"Цифры", c:"var(--t-powder)", cmd:"Цифры", title:"Твоя точка А", text:"Продюсер спросит цифры по главной площадке, посчитает средний охват и покажет карточку «Точка А».", ph:"Какая площадка главная"},
+  {id:"prod", name:"Продукт", c:"var(--t-beige)", cmd:"Продукт", title:"Лестница продуктов", text:"Четыре ступени от бесплатного до флагмана и как проверить спрос за неделю.", ph:"Что уже продаёшь"},
+  {id:"price", name:"Цена", c:"var(--t-grey)", cmd:"Цена", title:"Сколько стоить", text:"Посчитает, сколько продаж нужно до твоей цели, и предложит цену с фразой «сюда входит».", ph:"Цель по деньгам в месяц"},
+  {id:"pack", name:"Упаковка", c:"var(--t-peach)", cmd:"Упаковка", title:"Шапка профиля и актуальные", text:"Три варианта шапки: кто ты, для кого, результат, бесплатный шаг и призыв.", ph:"Ссылка или текст нынешней шапки"}
+];
+
+var KEY = "kp-ii-prodyuser-v1";
+var state = {};
+try { state = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch(e) { state = {}; }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e) {} }
+
+var fieldsBox = document.getElementById("fields");
+FIELDS.forEach(function(f, i){
+  var d = document.createElement("div"); d.className = "field";
+  d.innerHTML = '<label for="f_'+f.id+'">'+(i+1)+'. '+f.label+'</label>' +
+    '<textarea id="f_'+f.id+'" rows="'+f.rows+'"></textarea>' + (f.hint ? '<small>'+f.hint+'</small>' : '');
+  fieldsBox.appendChild(d);
+});
+
+function bind(id){
+  var el = document.getElementById(id);
+  el.value = state[id] || "";
+  el.addEventListener("input", function(){ state[id] = el.value; save(); meter(); });
+}
+FIELDS.forEach(function(f){ bind("f_"+f.id); });
+bind("pasted"); bind("voice");
+
+function meter(){
+  var n = FIELDS.filter(function(f){ return (state["f_"+f.id]||"").trim(); }).length;
+  if ((state.pasted||"").trim()) n = 7;
+  document.getElementById("meterText").textContent = n + " из 7";
+  document.getElementById("meterBar").style.width = (n/7*100) + "%";
+}
+meter();
+
+function passport(){
+  if ((state.pasted||"").trim()) return state.pasted.trim();
+  var lines = FIELDS.map(function(f, i){
+    var v = (state["f_"+f.id]||"").trim();
+    return v ? (i+1)+". "+f.label+": "+v : "";
+  }).filter(Boolean);
+  return lines.join("\n");
+}
+
+function build(tool, extra){
+  var p = passport();
+  var out = PROMPT + "\n\n---\n\n";
+  out += p ? "МОЙ ПАСПОРТ БЛОГА:\n" + p : "Паспорта у меня пока нет, давай знакомиться.";
+  var v = (state.voice||"").trim();
+  if (v) out += "\n\nМОИ ТЕКСТЫ ДЛЯ РАЗБОРА ГОЛОСА:\n" + v;
+  if (tool){
+    out += "\n\nКОМАНДА: «" + tool.cmd + "»";
+    if (extra) out += "\nУточнение: " + extra;
+    if (!p) out += "\nСначала коротко познакомься со мной, потом выполни команду.";
+  }
+  return out;
+}
+
+var toastT;
+function toast(msg){
+  var t = document.getElementById("toast"); t.textContent = msg; t.classList.add("on");
+  clearTimeout(toastT); toastT = setTimeout(function(){ t.classList.remove("on"); }, 2600);
+}
+function copy(text, msg){
+  function fallback(){
+    var ta = document.createElement("textarea"); ta.value = text; ta.style.position="fixed"; ta.style.opacity="0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); toast(msg); } catch(e) { toast("Не получилось скопировать. Выдели текст вручную"); }
+    document.body.removeChild(ta);
+  }
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(text).then(function(){ toast(msg); }, fallback);
+  } else fallback();
+}
+
+
+/* ---- треки ---- */
+var TRACKS = {
+  hard:{name:"Claude или ChatGPT", text:"Самые сильные нейросети. Если не получается зарегистрироваться, не трать на это время: переходи в «Доступные в России», продюсер там работает так же.",
+    links:[["Claude","https://claude.ai/new"],["ChatGPT","https://chatgpt.com/"]]},
+  soft:{name:"Доступные в России", text:"Открываются без сложностей с регистрацией. Если какая-то нейросеть не принимает длинный запрос, попробуй другую из списка.",
+    links:[["ГигаЧат","https://giga.chat/"],["Алиса","https://alice.yandex.ru/"],["DeepSeek","https://chat.deepseek.com/"],["Qwen","https://chat.qwen.ai/"]]}
+};
+if (!state.track) state.track = "hard";
+var trackTabs = document.getElementById("trackTabs");
+["hard","soft"].forEach(function(k){
+  var b = document.createElement("button"); b.type="button"; b.className="tab"; b.id="track_"+k;
+  b.setAttribute("role","radio"); b.textContent = TRACKS[k].name;
+  b.onclick = function(){ state.track = k; save(); renderTrack(); show(current); };
+  trackTabs.appendChild(b);
+});
+function linkBtns(cls){
+  return TRACKS[state.track].links.map(function(l){
+    return '<a class="btn lnk" href="'+l[1]+'" target="_blank" rel="noopener">'+l[0]+' ↗</a>';
+  }).join("");
+}
+function renderTrack(){
+  ["hard","soft"].forEach(function(k){
+    var on = k===state.track, el = document.getElementById("track_"+k);
+    el.setAttribute("aria-selected", on?"true":"false"); el.setAttribute("aria-checked", on?"true":"false");
+  });
+  document.getElementById("trackText").textContent = TRACKS[state.track].text;
+  document.getElementById("trackLinks").innerHTML = linkBtns();
+  document.getElementById("openLinks").innerHTML = linkBtns();
+}
+renderTrack();
+
+var tabsBox = document.getElementById("tabs"), panel = document.getElementById("panel");
+var current = state.tab || TOOLS[0].id;
+TOOLS.forEach(function(t){
+  var b = document.createElement("button");
+  b.type = "button"; b.className = "tab"; b.setAttribute("role","tab"); b.id = "tab_"+t.id;
+  b.style.setProperty("--c", t.c); b.textContent = t.name;
+  b.addEventListener("click", function(){ show(t.id); });
+  tabsBox.appendChild(b);
+});
+
+function show(id){
+  current = id; state.tab = id; save();
+  var t = TOOLS.filter(function(x){ return x.id === id; })[0];
+  TOOLS.forEach(function(x){ document.getElementById("tab_"+x.id).setAttribute("aria-selected", x.id===id ? "true" : "false"); });
+  panel.style.setProperty("--c", t.c);
+  panel.setAttribute("aria-labelledby", "tab_"+id);
+  panel.innerHTML = '<h3>'+t.title+'</h3><p>'+t.text+'</p>' +
+    '<div class="field"><label for="extra">Уточнение, если хочешь</label><input id="extra" placeholder="'+t.ph+'"></div>' +
+    '<div class="row"><button type="button" class="btn-main" id="go">Скопировать запрос</button></div>' +
+    '<p class="group-label">Потом открой</p><div class="row">' + linkBtns() + '</div>';
+  var ex = document.getElementById("extra");
+  ex.value = state["x_"+id] || "";
+  ex.addEventListener("input", function(){ state["x_"+id] = ex.value; save(); });
+  document.getElementById("go").addEventListener("click", function(){
+    copy(build(t, ex.value.trim()), "Скопировано. Открой нейросеть и вставь в новый чат");
+  });
+}
+show(current);
+
+document.getElementById("copyPassport").addEventListener("click", function(){
+  var p = passport();
+  if (!p) { toast("Паспорт пока пустой. Заполни хотя бы одно поле"); return; }
+  copy("МОЙ ПАСПОРТ БЛОГА:\n" + p, "Паспорт скопирован");
+});
+document.getElementById("copyAll").addEventListener("click", function(){ copy(PROMPT, "Инструкция скопирована"); });
+if (GPT_URL) { var g = document.getElementById("gptLink"); g.href = GPT_URL; g.hidden = false; }
+</script>
+</body>
+</html>

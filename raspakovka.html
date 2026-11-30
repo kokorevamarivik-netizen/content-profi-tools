@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Распаковка блога · Контент-профи</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=Golos+Text:wght@400;500;600;700;800&family=Marck+Script&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F8F2EE; --sheet:#FFFDFB; --ink:#2B1B21; --muted:#7A5A66; --line:#E7D9D9;
+  --accent:#D94D70; --accent-ink:#FFFFFF; --mark:#F7C6D4;
+  --t-peach:#F7CDB0; --t-powder:#F4D6E1; --t-grey:#E3E0DE; --t-beige:#EBDDCB;
+  --display:"Inter Tight","Arial Narrow",Arial,sans-serif;
+  --text:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --hand:"Marck Script","Segoe Script",cursive;
+  color-scheme:light; box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#1E1418; --sheet:#2A1D23; --ink:#F7ECEF; --muted:#C9AAB5; --line:#47323B;
+    --mark:#7E2E45; --t-peach:#5C3B2C; --t-powder:#5A3343; --t-grey:#3E3538; --t-beige:#4C3F31;
+    color-scheme:dark;
+  }
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 var(--text);-webkit-font-smoothing:antialiased}
+.wrap{max-width:640px;margin:0 auto;padding:24px 20px 56px}
+.brand{display:flex;justify-content:space-between;align-items:baseline;font:600 13px/1 var(--text);color:var(--muted)}
+.brand b{font:800 13px/1 var(--display);color:var(--ink);letter-spacing:.06em}
+
+/* round tabs */
+.rounds{display:flex;gap:4px;margin:26px 0 0;padding-left:2px}
+.r{flex:1;min-width:0;border:1.5px solid var(--ink);border-bottom:none;border-radius:12px 12px 0 0;padding:9px 10px 11px;margin-bottom:-1.5px;font:700 13px/1.15 var(--display);background:var(--c);opacity:.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.r.on{opacity:1;padding-bottom:13px}
+.r.done{opacity:.8}
+.card{background:var(--c,var(--sheet));border:1.5px solid var(--ink);border-radius:0 18px 18px 18px;padding:26px 20px 22px;min-height:420px;position:relative}
+.card.flat{border-radius:18px;margin-top:26px}
+
+.count{font:700 14px/1 var(--text);color:var(--ink);opacity:.7;margin:0 0 14px}
+h1{font:900 clamp(44px,13vw,76px)/.9 var(--display);letter-spacing:-.04em;margin:8px 0 0}
+h2{font:800 clamp(25px,7vw,32px)/1.08 var(--display);letter-spacing:-.02em;margin:0 0 18px}
+.hand{font:clamp(26px,7.5vw,36px)/1.1 var(--hand);color:var(--accent)}
+.lead{font-size:17px;max-width:30em;margin:18px 0 22px}
+.mk{background:linear-gradient(transparent 55%,var(--mark) 55%);padding:0 .1em}
+
+.opts{display:grid;gap:10px}
+.opt{appearance:none;text-align:left;cursor:pointer;width:100%;font:600 16px/1.35 var(--text);color:var(--ink);background:var(--sheet);border:1.5px solid var(--ink);border-radius:14px;padding:14px 16px;display:flex;gap:12px;align-items:flex-start}
+.opt .k{flex:none;width:26px;height:26px;border:1.5px solid var(--ink);border-radius:50%;display:grid;place-items:center;font:800 13px/1 var(--display)}
+.opt small{display:block;font-weight:500;color:var(--muted);font-size:14px;margin-top:2px}
+.opt:hover{border-color:var(--accent)}
+.opt.sel{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.opt.sel .k{border-color:var(--accent-ink)}
+.opt.sel small{color:var(--accent-ink)}
+
+.field{margin:0 0 14px}
+.field label{display:block;font:700 15px/1.3 var(--text);margin-bottom:6px}
+.field small{display:block;color:var(--muted);font-size:13px;margin-top:3px}
+input,textarea{width:100%;font:16px/1.45 var(--text);color:var(--ink);background:var(--sheet);border:1.5px solid var(--line);border-radius:10px;padding:11px 12px}
+input:focus,textarea:focus{outline:none;border-color:var(--accent)}
+.three{display:grid;gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{appearance:none;cursor:pointer;font:600 15px/1 var(--text);color:var(--ink);background:var(--sheet);border:1.5px solid var(--ink);border-radius:999px;padding:10px 14px}
+.chip.sel{background:var(--ink);color:var(--paper)}
+
+.nav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:22px}
+button.btn,a.btn{appearance:none;cursor:pointer;font:700 16px/1 var(--text);border-radius:999px;padding:15px 22px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.btn.main{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn[disabled]{opacity:.4;cursor:default}
+.link{background:none;border:none;color:var(--muted);font:600 15px/1 var(--text);cursor:pointer;padding:8px 0;text-decoration:underline;text-underline-offset:3px}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+
+/* result */
+.res-top{font:700 14px/1 var(--text);color:var(--muted);margin:26px 0 10px}
+.res h1{font-size:clamp(38px,11vw,64px)}
+.circled{position:relative;display:inline-block;padding:0 .15em}
+.circled svg{position:absolute;left:-10px;top:-10px;width:calc(100% + 20px);height:calc(100% + 20px);pointer-events:none;overflow:visible}
+.circled path{stroke:var(--accent);stroke-width:2.2;fill:none;stroke-linecap:round;stroke-dasharray:1000;stroke-dashoffset:1000;animation:draw 1.3s .3s ease-out forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.circled path{animation:none;stroke-dashoffset:0}}
+.blog-about{font:800 clamp(22px,6vw,28px)/1.2 var(--display);letter-spacing:-.015em;margin:22px 0 0}
+.folder{margin-top:28px}
+.folder .tab{display:inline-block;border:1.5px solid var(--ink);border-bottom:none;border-radius:12px 12px 0 0;padding:9px 14px 11px;margin-bottom:-1.5px;font:700 14px/1 var(--display);background:var(--c);position:relative;z-index:1}
+.folder .body{background:var(--c);border:1.5px solid var(--ink);border-radius:0 18px 18px 18px;padding:18px 18px 16px}
+.folder h3{font:800 22px/1.1 var(--display);margin:0 0 6px}
+.folder p{margin:0 0 6px}
+.folder .do{font:22px/1.2 var(--hand);margin-top:10px}
+.actions{display:grid;gap:10px;margin-top:30px}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--paper);padding:12px 18px;border-radius:999px;font:700 14px/1.2 var(--text);transition:.25s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+footer{margin-top:36px;color:var(--muted);font-size:13px}
+/* ===== Стиль «Метод» ===== */
+:root{
+  --paper:#FBEDEA; --sheet:#FFFFFF; --ink:#2E0F12; --muted:#7E5F60; --line:#EED9D6;
+  --accent:#C8104F; --accent-2:#E3165E; --accent-ink:#FFFFFF; --mark:#F7C6D4;
+  --lil:#B565D8; --oli:#94901F; --beige:#EDDCC6;
+  --t-peach:#FFE3EC; --t-powder:#F3E6FA; --t-beige:#EDDCC6; --t-grey:#F1EFD6;
+  --display:"Playfair Display","PT Serif",Georgia,serif;
+  --text:"Golos Text","Segoe UI",system-ui,sans-serif;
+  --hand:"Marck Script","Segoe Script",cursive;
+  --shadow:0 8px 20px rgba(46,15,18,.08);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#1F1013; --sheet:#2C181C; --ink:#FBEDEA; --muted:#CDB0B4; --line:#4A2A30;
+    --accent:#F0457E; --accent-2:#F0457E; --mark:#6E2238;
+    --t-peach:#4A2030; --t-powder:#3D2648; --t-beige:#4A3B2C; --t-grey:#3C3A20;
+    --shadow:0 8px 20px rgba(0,0,0,.35);
+  }
+}
+body{background:var(--paper);font-family:var(--text)}
+.brand{font:700 12px/1 var(--text);letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.brand b{font:800 12px/1 var(--text);letter-spacing:.22em;color:var(--accent)}
+.hero h1,h1{font-family:var(--display);font-weight:600;letter-spacing:-.02em;line-height:.95}
+.hero h1 span:last-child{color:var(--accent)}
+.step h2,h2,.panel h3,.folder h3,.pointa h3,.how h2{font-family:var(--display);font-weight:600;letter-spacing:-.01em}
+.mk{background:none;color:var(--accent);font-weight:700;padding:0}
+.belief{color:var(--accent)}
+.num{border:none;background:var(--accent);color:#fff;font-family:var(--text);font-weight:800;box-shadow:0 0 0 6px var(--t-peach)}
+.sheet,.pointa{background:var(--sheet);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}
+textarea,input{border-color:var(--line);border-radius:14px;background:var(--sheet);font-family:var(--text)}
+details.paste{border-color:var(--mark);border-radius:14px}
+/* кнопки */
+button,.btn,a.btn,button.btn{font-family:var(--text);border-color:var(--accent);color:var(--accent)}
+.btn-main,.btn.main{background:linear-gradient(180deg,var(--accent-2),var(--accent));border-color:transparent;color:#fff;box-shadow:0 8px 18px rgba(200,16,79,.28)}
+.link{color:var(--muted)}
+/* папки → таблетки + карточка */
+.tabs{gap:8px;padding:2px 2px 12px}
+.tab{border:1px solid var(--line);border-radius:999px;margin:0;padding:10px 16px;background:var(--sheet);font:700 14px/1 var(--text);color:var(--ink)}
+.tab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:#fff;padding-bottom:10px}
+.panel{background:var(--sheet)!important;border:1px solid var(--line);border-top:5px solid var(--accent);border-radius:20px;box-shadow:var(--shadow)}
+.panel textarea,.panel input{background:var(--paper);border-color:var(--line)}
+.hint{color:var(--accent)}
+.toast{background:var(--ink);font-family:var(--text)}
+.how{border-top:1px solid var(--line)}
+/* метки разрядкой */
+.count,.res-top,.group-label,.meter{font:800 12px/1 var(--text);letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.meter{letter-spacing:.1em}
+.bar{background:var(--t-peach)}
+.bar i{background:linear-gradient(90deg,var(--lil),var(--accent))}
+/* игра */
+.rounds{gap:8px;margin:24px 0 12px}
+.r{border:1px solid var(--line);border-radius:999px;margin:0;padding:9px 12px;background:var(--sheet);opacity:1;color:var(--muted);font:700 13px/1 var(--text);text-align:center}
+.r.done{background:var(--t-peach);color:var(--accent);border-color:transparent}
+.r.on{background:var(--accent);color:#fff;border-color:var(--accent);padding-bottom:9px}
+.card,.card.flat{background:var(--sheet)!important;border:1px solid var(--line);border-top:5px solid var(--accent);border-radius:20px;box-shadow:var(--shadow);margin-top:0}
+.card.flat{margin-top:24px}
+.opt{border:1px solid var(--line);border-radius:16px;background:var(--paper);font-family:var(--text)}
+.opt .k{border:none;background:var(--sheet);color:var(--accent)}
+.opt.sel{background:var(--accent);border-color:var(--accent)}
+.opt.sel .k{background:rgba(255,255,255,.2);color:#fff}
+.chip{border:1px solid var(--line);background:var(--sheet);font-family:var(--text)}
+.chip.sel{background:var(--accent);border-color:var(--accent);color:#fff}
+.hand{color:var(--accent)}
+.blog-about{font-family:var(--display);font-weight:600}
+.folder{margin-top:22px}
+.folder .tab{background:none;border:none;padding:0 0 8px;margin:0;font:800 12px/1 var(--text);letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.folder .body{background:var(--sheet);border:1px solid var(--line);border-left:6px solid var(--lil);border-radius:20px;box-shadow:var(--shadow)}
+.folder .do{color:var(--accent)}
+/* точка А */
+.formula{color:var(--accent)}
+.avg b{font-family:var(--display);color:var(--accent)}
+.stat b{font-family:var(--display);font-weight:600}
+.tip{background:var(--t-powder);border-left:6px solid var(--lil);border-radius:16px}
+.tip strong{font-family:var(--display)}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand"><b>Нейронки PRO</b><span>Контент-профи 12.0</span></div>
+  <main id="app" aria-live="polite"></main>
+  <footer>Контент-профи · Школа по маркетингу и нейросетям<p style="margin:8px 0 0;font-size:12px">*Instagram принадлежит компании Meta, признанной экстремистской и запрещённой в РФ.</p></footer>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* Адрес страницы ИИ-продюсера. Если обе страницы лежат в одной папке на GitHub Pages, оставьте как есть */
+var PRODUCER_URL = "ii-prodyuser.html";
+var PRODUCER_KEY = "kp-ii-prodyuser-v1";
+var KEY = "kp-raspakovka-v1";
+
+var ROUNDS = [
+  {name:"Кто ты", c:"var(--t-peach)"},
+  {name:"Твой этап", c:"var(--t-powder)"},
+  {name:"Для кого", c:"var(--t-beige)"}
+];
+
+var TYPES = {
+  showcase:{name:"Аккаунт-витрина", seg:"товарный бизнес", text:"Главный герой — товар или бренд. Лицо в кадре не обязательно, но живой голос бренда нужен."},
+  founder:{name:"Блог основателя", seg:"товарный бизнес", text:"Люди покупают у тебя, потому что знают тебя. Твоя история и решения продают дело."},
+  master:{name:"Блог мастера", seg:"эксперт", text:"Твоя работа видна глазами: процесс, до и после, руки в кадре. Это и есть лучший контент."},
+  expert:{name:"Экспертный блог", seg:"эксперт", text:"Тебе платят за знания и результат. Доверие строится на пользе, кейсах и твоей позиции."},
+  ugc:{name:"Блог-портфолио UGC-креатора", seg:"блогер, который зарабатывает на рекламе и UGC", text:"Твой клиент — бренд. Блог показывает, как ты снимаешь, и что тебе доверяет аудитория."}
+};
+var FORMATS = {
+  boutique:{name:"бутик", text:"Бутику не нужны 100 тысяч случайных подписчиков. Ему нужны 500 правильных."},
+  mass:{name:"масс-маркет", text:"Тебе нужен охват: много людей, понятный продукт и регулярность."}
+};
+var HEROINES = {
+  alice:{name:"Алиса", c:"var(--t-peach)", task:"запустить систему", text:"Контент выходит рывками, и каждый раз приходится начинать сначала.", look:"вышел ли контент и сколько единиц в неделю", first:"Выбери один формат и выкладывай его регулярно. Метрика первой недели: контент вышел."},
+  rapunzel:{name:"Рапунцель", c:"var(--t-powder)", task:"нарастить аудиторию", text:"Ты делаешь, а новые люди почти не приходят.", look:"долю неподписчиков, отправки и подписки на 1 000 просмотров", first:"Рилс и карусели на охват. На сторис силы пока не трать."},
+  cinderella:{name:"Золушка", c:"var(--t-beige)", task:"превратить аудиторию в деньги", text:"Тебя читают, а покупают редко.", look:"переходы, кодовые слова, сообщения и заявки, а не охваты", first:"Собери воронку с кодовым словом и отвечай на сомнения. Продающего до 20%."},
+  vasilisa:{name:"Василиса Премудрая", c:"var(--t-grey)", task:"систематизировать и экономить время", text:"Всё работает, но блог съедает жизнь.", look:"что даёт результат с наименьшими затратами", first:"Одна тема на много единиц контента и автоматизация. Убери то, что не приносит результата."}
+};
+
+var Q = [
+  {round:0, id:"type", q:"Кто главный в твоём блоге?", opts:[
+    {t:"Мой товар или бренд", s:"Лицо в кадре не обязательно", v:"showcase"},
+    {t:"Я как основатель своего дела", v:"founder"},
+    {t:"Я и работа моих рук", s:"Маникюр, торты, фото, ремонт", v:"master"},
+    {t:"Я и мои знания", s:"Консультирую, учу, сопровождаю", v:"expert"},
+    {t:"Я снимаю контент для брендов", s:"Реклама, UGC", v:"ugc"}]},
+  {round:0, id:"format", q:"Сколько клиентов тебе нужно, чтобы выйти на цель?", opts:[
+    {t:"Немного, но правильных", s:"Чек высокий, каждый клиент важен", v:"boutique"},
+    {t:"Много", s:"Чек небольшой, решает охват", v:"mass"}]},
+  {round:1, id:"h1", q:"Как у тебя сейчас выходит контент?", opts:[
+    {t:"Рывками: то густо, то пусто", v:"alice"},
+    {t:"Регулярно, но смотрят одни и те же", v:"rapunzel"},
+    {t:"Смотрят, но покупают редко", v:"cinderella"},
+    {t:"Всё работает, а я выдыхаюсь", v:"vasilisa"}]},
+  {round:1, id:"h2", q:"Какую фразу ты говоришь себе чаще всего?", opts:[
+    {t:"«Опять не знаю, с чего начать»", v:"alice"},
+    {t:"«Почему меня почти никто не находит?»", v:"rapunzel"},
+    {t:"«Читают же. Почему не покупают?»", v:"cinderella"},
+    {t:"«Я одна тяну всё это»", v:"vasilisa"}]},
+  {round:1, id:"h3", q:"Чего хочется прямо сейчас?", opts:[
+    {t:"Делать контент каждую неделю без мучений", v:"alice"},
+    {t:"Чтобы приходили новые люди", v:"rapunzel"},
+    {t:"Чтобы подписчики начали покупать", v:"cinderella"},
+    {t:"Чтобы блог работал, а у меня осталась жизнь", v:"vasilisa"}]},
+  {round:1, id:"subs", q:"Сколько у тебя подписчиков на главной площадке?", opts:[
+    {t:"Пока меньше 300", v:"до 300"},
+    {t:"300–3 000", v:"300–3 000"},
+    {t:"3 000–20 000", v:"3 000–20 000"},
+    {t:"Больше 20 000", v:"больше 20 000"}]}
+];
+var FORM_STEPS = [
+  {round:2, id:"who", title:"Для кого ты"},
+  {round:2, id:"about", title:"Про что твой блог"}
+];
+var PLATFORMS = ["Instagram","Telegram","ВКонтакте","YouTube","MAX","Threads"];
+
+var st = {step:0, a:{}, f:{}, plat:[]};
+try { var s = JSON.parse(localStorage.getItem(KEY)||"null"); if (s && s.a) st = s; } catch(e){}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(st)); }catch(e){} }
+
+var TOTAL = 1 + Q.length + FORM_STEPS.length; /* intro + questions + forms; then result */
+var app = document.getElementById("app");
+
+function esc(x){ return String(x||"").replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
+function tabs(active){
+  return '<div class="rounds" aria-hidden="true">' + ROUNDS.map(function(r,i){
+    return '<div class="r'+(i===active?' on':'')+(i<active?' done':'')+'" style="--c:'+r.c+'">'+r.name+'</div>';
+  }).join('') + '</div>';
+}
+
+function render(){
+  save();
+  if (st.step === 0) return intro();
+  var qi = st.step - 1;
+  if (qi < Q.length) return question(Q[qi], qi);
+  var fi = qi - Q.length;
+  if (fi < FORM_STEPS.length) return form(FORM_STEPS[fi]);
+  return result();
+}
+function go(d){ st.step = Math.max(0, st.step + d); render(); window.scrollTo(0,0); }
+
+function intro(){
+  app.innerHTML =
+    '<div class="card flat" style="--c:var(--sheet)">' +
+      '<div class="hand">игра-распаковка</div>' +
+      '<h1>Кто ты в&nbsp;блоге?</h1>' +
+      '<p class="lead">Три раунда, 5 минут. На выходе <span class="mk">карточка: кто ты, для кого и куда идёт твой блог</span>, и паспорт для ИИ-продюсера.</p>' +
+      '<div class="nav"><button class="btn main" id="start">Начать</button>' +
+      (st.a.type ? '<button class="link" id="reset">Пройти заново</button>' : '') + '</div>' +
+    '</div>';
+  document.getElementById("start").onclick = function(){ go(1); };
+  var r = document.getElementById("reset");
+  if (r) r.onclick = function(){ st = {step:1, a:{}, f:{}, plat:[]}; render(); };
+}
+
+function question(q, qi){
+  var inRound = Q.filter(function(x){return x.round===q.round;});
+  var n = inRound.indexOf(q) + 1;
+  var keys = "АБВГД";
+  app.innerHTML = tabs(q.round) +
+    '<div class="card" style="--c:'+ROUNDS[q.round].c+'">' +
+      '<p class="count">Вопрос '+n+' из '+inRound.length+'</p>' +
+      '<h2>'+q.q+'</h2>' +
+      '<div class="opts" role="radiogroup" aria-label="'+esc(q.q)+'">' + q.opts.map(function(o,i){
+        return '<button class="opt'+(st.a[q.id]===o.v?' sel':'')+'" role="radio" aria-checked="'+(st.a[q.id]===o.v)+'" data-v="'+esc(o.v)+'"><span class="k">'+keys[i]+'</span><span>'+o.t+(o.s?'<small>'+o.s+'</small>':'')+'</span></button>';
+      }).join('') + '</div>' +
+      '<div class="nav"><button class="link" id="back">Назад</button></div>' +
+    '</div>';
+  app.querySelectorAll(".opt").forEach(function(b){
+    b.onclick = function(){
+      st.a[q.id] = b.getAttribute("data-v");
+      app.querySelectorAll(".opt").forEach(function(x){ x.classList.remove("sel"); });
+      b.classList.add("sel");
+      setTimeout(function(){ go(1); }, 260);
+    };
+  });
+  document.getElementById("back").onclick = function(){ go(-1); };
+}
+
+function inp(id, label, ph, hint){
+  return '<div class="field"><label for="'+id+'">'+label+'</label><input id="'+id+'" data-f="'+id+'" placeholder="'+esc(ph)+'" value="'+esc(st.f[id])+'">'+(hint?'<small>'+hint+'</small>':'')+'</div>';
+}
+
+function form(fs){
+  var html = tabs(2) + '<div class="card" style="--c:'+ROUNDS[2].c+'"><p class="count">Шаг '+(FORM_STEPS.indexOf(fs)+1)+' из 2</p><h2>'+fs.title+'</h2>';
+  var seg = (TYPES[st.a.type]||{}).seg || "";
+  if (fs.id === "who"){
+    var cl = st.a.type === "ugc" ? "Какие бренды тебе интересны" : "Кто твой клиент";
+    html += inp("job","Чем ты занимаешься, одной фразой", st.a.type==="ugc" ? "Снимаю рилс для косметических брендов" : "Психолог, помогаю мамам в декрете");
+    html += inp("client", cl, st.a.type==="ugc" ? "Косметика, уход, товары для дома" : "Мамы в декрете 28–38 лет");
+    html += inp("from","От чего он хочет уйти", st.a.type==="ugc" ? "Реклама у блогеров не окупается" : "Раздражаюсь на детей и виню себя");
+    html += inp("to","Чего он хочет в итоге", st.a.type==="ugc" ? "получать ролики, которые продают" : "чувствовать спокойствие и силы на себя", "Начни с глагола: чувствовать, зарабатывать, выглядеть");
+  } else {
+    html += inp("main","Главная тема блога", "Спокойное материнство");
+    html += '<div class="field"><label>3 темы, о которых можешь говорить без конца</label><div class="three">' +
+      ['t1','t2','t3'].map(function(k,i){ return '<input data-f="'+k+'" aria-label="Тема '+(i+1)+'" placeholder="Тема '+(i+1)+'" value="'+esc(st.f[k])+'">'; }).join('') + '</div></div>';
+    html += inp("product","Что продаёшь или хочешь продавать, почём", "Консультация 5 000 ₽", "Можно оставить пустым");
+    html += '<div class="field"><label>Где ведёшь блог</label><div class="chips">' + PLATFORMS.map(function(p){
+      return '<button class="chip'+(st.plat.indexOf(p)>-1?' sel':'')+'" aria-pressed="'+(st.plat.indexOf(p)>-1)+'" data-p="'+p+'">'+p+'</button>';
+    }).join('') + '</div></div>';
+  }
+  html += '<div class="nav"><button class="link" id="back">Назад</button><button class="btn main" id="next">'+(fs.id==="about"?"Показать мою карточку":"Дальше")+'</button></div></div>';
+  app.innerHTML = html;
+  app.querySelectorAll("[data-f]").forEach(function(el){
+    el.oninput = function(){ st.f[el.getAttribute("data-f")] = el.value; save(); };
+  });
+  app.querySelectorAll(".chip").forEach(function(c){
+    c.onclick = function(){
+      var p = c.getAttribute("data-p"), i = st.plat.indexOf(p);
+      if (i>-1) st.plat.splice(i,1); else st.plat.push(p);
+      c.classList.toggle("sel"); c.setAttribute("aria-pressed", st.plat.indexOf(p)>-1); save();
+    };
+  });
+  document.getElementById("back").onclick = function(){ go(-1); };
+  document.getElementById("next").onclick = function(){ go(1); };
+}
+
+function heroine(){
+  var score = {alice:0,rapunzel:0,cinderella:0,vasilisa:0};
+  ["h1","h2","h3"].forEach(function(k){ if (st.a[k]) score[st.a[k]]++; });
+  var best = st.a.h2 || "alice", max = -1;
+  ["h2","h1","h3"].forEach(function(k){ var v = st.a[k]; if (v && score[v] > max){ max = score[v]; best = v; } });
+  return best;
+}
+function lc(x){ x = String(x||"").trim(); return x ? x.charAt(0).toLowerCase() + x.slice(1) : x; }
+function blogAbout(){
+  var f = st.f, s = "Мой блог про " + (lc(f.main) || "[главная тема]");
+  if (f.client) s += " для " + lc(f.client).replace(/^для\s+/,"");
+  if (f.to) s += ", чтобы " + lc(f.to);
+  return s + ".";
+}
+function passport(){
+  var t = TYPES[st.a.type]||{}, fm = FORMATS[st.a.format]||{}, h = HEROINES[heroine()], f = st.f;
+  var topics = [f.t1,f.t2,f.t3].filter(function(x){return (x||"").trim();}).join(", ");
+  var L = [];
+  L.push("1. Кто я и чем занимаюсь: " + (f.job||"[допишу]") + ". Сегмент: " + (t.seg||"[уточню]") + ".");
+  L.push("2. Тип блога и героиня: " + (t.name||"?") + ", формат " + (fm.name||"?") + ". Героиня: " + h.name + ", задача этапа: " + h.task + ".");
+  L.push("3. Клиент: " + (f.client||"[допишу]") + ". Хочет уйти от: " + (f.from||"[допишу]") + ". Хочет в итоге: " + (f.to||"[допишу]") + ".");
+  L.push("4. Направление: главная тема " + (f.main||"[допишу]") + (topics ? "; темы: " + topics : "") + ". " + blogAbout());
+  L.push("5. Продукт: " + ((f.product||"").trim() || "пока не решила"));
+  L.push("6. Площадки и цифры: " + (st.plat.length ? st.plat.join(", ") : "[допишу]") + "; подписчиков на главной площадке " + (st.a.subs||"?") + ".");
+  L.push("7. Голос: пока не разобран, давай сделаем.");
+  return "МОЙ ПАСПОРТ БЛОГА:\n" + L.join("\n");
+}
+
+function result(){
+  var t = TYPES[st.a.type]||TYPES.expert, fm = FORMATS[st.a.format]||FORMATS.boutique, hk = heroine(), h = HEROINES[hk];
+  app.innerHTML =
+    '<div class="res">' +
+      '<p class="res-top">Твоя карточка</p>' +
+      '<h1>Ты <span class="circled">'+h.name+'<svg viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true"><path d="M24 18 C 110 -6, 270 2, 292 40 C 304 74, 220 96, 130 94 C 40 92, -4 70, 6 44 C 12 26, 50 12, 96 8"/></svg></span></h1>' +
+      '<p class="blog-about">'+esc(blogAbout())+'</p>' +
+      '<div class="folder" style="--c:var(--t-peach)"><span class="tab">Кто ты в мире блогов</span><div class="body"><h3>'+t.name+', '+fm.name+'</h3><p>'+t.text+'</p><p>'+fm.text+'</p></div></div>' +
+      '<div class="folder" style="--c:'+h.c+'"><span class="tab">Твой этап</span><div class="body"><h3>'+h.name+': '+h.task+'</h3><p>'+h.text+'</p><p>В статистике смотри '+h.look+'.</p><p class="do">'+h.first+'</p></div></div>' +
+      '<div class="folder" style="--c:var(--t-beige)"><span class="tab">Для кого</span><div class="body"><h3>'+esc(st.f.client||"Клиент пока не описан")+'</h3>' +
+        (st.f.from?'<p>Уходит от: '+esc(st.f.from)+'</p>':'') + (st.f.to?'<p>Хочет: '+esc(st.f.to)+'</p>':'') + '</div></div>' +
+      '<div class="actions">' +
+        '<button class="btn main" id="toProducer">Отнести паспорт ИИ-продюсеру</button>' +
+        '<button class="btn" id="copy">Скопировать паспорт</button>' +
+        '<button class="link" id="edit">Поправить ответы</button>' +
+      '</div>' +
+      '<p class="hand" style="margin-top:22px">Сделай скрин карточки и отправь куратору</p>' +
+    '</div>';
+  document.getElementById("copy").onclick = function(){ copy(passport(), "Паспорт скопирован"); };
+  document.getElementById("toProducer").onclick = function(){
+    var p = passport();
+    try {
+      var ps = JSON.parse(localStorage.getItem(PRODUCER_KEY)||"{}") || {};
+      ps.pasted = p; localStorage.setItem(PRODUCER_KEY, JSON.stringify(ps));
+    } catch(e){}
+    copy(p, "Паспорт скопирован и передан продюсеру");
+    setTimeout(function(){ window.open(PRODUCER_URL, "_blank", "noopener"); }, 500);
+  };
+  document.getElementById("edit").onclick = function(){ st.step = 1; render(); window.scrollTo(0,0); };
+}
+
+var toastT;
+function toast(m){ var t=document.getElementById("toast"); t.textContent=m; t.classList.add("on"); clearTimeout(toastT); toastT=setTimeout(function(){t.classList.remove("on");},2600); }
+function copy(text, msg){
+  function fb(){ var ta=document.createElement("textarea"); ta.value=text; ta.style.position="fixed"; ta.style.opacity="0"; document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); toast(msg); }catch(e){ toast("Не получилось скопировать. Выдели текст вручную"); } document.body.removeChild(ta); }
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(function(){toast(msg);}, fb); else fb();
+}
+render();
+</script>
+</body>
+</html>

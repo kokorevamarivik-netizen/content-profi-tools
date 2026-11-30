@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Точка А · аналитика с первого дня · Контент-профи</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=Golos+Text:wght@400;500;600;700;800&family=Marck+Script&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F8F2EE; --sheet:#FFFDFB; --ink:#2B1B21; --muted:#7A5A66; --line:#E7D9D9;
+  --accent:#D94D70; --accent-ink:#FFFFFF; --mark:#F7C6D4;
+  --t-peach:#F7CDB0; --t-powder:#F4D6E1; --t-grey:#E3E0DE; --t-beige:#EBDDCB;
+  --display:"Inter Tight","Arial Narrow",Arial,sans-serif;
+  --text:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --hand:"Marck Script","Segoe Script",cursive;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#1E1418; --sheet:#2A1D23; --ink:#F7ECEF; --muted:#C9AAB5; --line:#47323B;
+    --mark:#7E2E45; --t-peach:#5C3B2C; --t-powder:#5A3343; --t-grey:#3E3538; --t-beige:#4C3F31;
+    color-scheme:dark;
+  }
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 var(--text);-webkit-font-smoothing:antialiased}
+.wrap{max-width:720px;margin:0 auto;padding:28px 20px 64px}
+.brand{display:flex;justify-content:space-between;align-items:baseline;font:600 13px/1 var(--text);color:var(--muted);letter-spacing:.02em}
+.brand b{font:800 13px/1 var(--display);color:var(--ink);letter-spacing:.06em}
+
+/* hero */
+.hero{padding:44px 0 30px;position:relative}
+.hero h1{font:900 clamp(52px,15vw,104px)/.88 var(--display);letter-spacing:-.045em;margin:0}
+.hero h1 span{display:block}
+.belief{font:clamp(28px,8vw,40px)/1.05 var(--hand);color:var(--accent);margin:22px 0 0 14px;position:relative;display:inline-block}
+.belief svg{position:absolute;left:-14px;top:-8px;width:calc(100% + 28px);height:calc(100% + 18px);pointer-events:none}
+.belief svg path{stroke:var(--accent);stroke-width:2;fill:none;stroke-linecap:round;stroke-dasharray:900;stroke-dashoffset:900;animation:draw 1.4s .4s ease-out forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.belief svg path{animation:none;stroke-dashoffset:0}}
+.lead{max-width:34em;margin:22px 0 0;font-size:17px}
+.mk{background:linear-gradient(transparent 55%,var(--mark) 55%);padding:0 .1em}
+
+/* steps */
+.step{margin-top:40px}
+.step-head{display:flex;gap:14px;align-items:flex-start;margin-bottom:14px}
+.num{flex:none;width:38px;height:38px;border:2px solid var(--ink);border-radius:50%;display:grid;place-items:center;font:800 17px/1 var(--display)}
+.step h2{font:800 28px/1.05 var(--display);letter-spacing:-.02em;margin:4px 0 4px}
+.step p.sub{margin:0;color:var(--muted);font-size:15px}
+.sheet{background:var(--sheet);border:1.5px solid var(--ink);border-radius:4px 18px 18px 18px;padding:20px}
+.meter{display:flex;align-items:center;gap:10px;font:700 14px/1 var(--text);margin:0 0 16px}
+.bar{flex:1;height:8px;border-radius:8px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .35s}
+.field{margin:0 0 14px}
+.field label{display:block;font:700 15px/1.3 var(--text);margin-bottom:6px}
+.field small{display:block;color:var(--muted);font-weight:500;font-size:13px;margin-top:2px}
+textarea,input{width:100%;font:16px/1.45 var(--text);color:var(--ink);background:transparent;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;resize:vertical}
+textarea:focus,input:focus{outline:none;border-color:var(--accent)}
+details.paste{margin:0 0 18px;border:1.5px dashed var(--line);border-radius:10px;padding:10px 12px}
+details.paste summary{cursor:pointer;font-weight:700}
+details.paste[open] summary{margin-bottom:10px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+
+button,.btn{appearance:none;cursor:pointer;font:700 15px/1 var(--text);border-radius:999px;padding:13px 20px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn-main{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+button:focus-visible,.btn:focus-visible,textarea:focus-visible,input:focus-visible,.tab:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+
+/* folder tabs */
+.folders{margin-top:4px}
+.tabs{display:flex;flex-wrap:nowrap;gap:4px;padding:6px 2px 0;overflow-x:auto;scrollbar-width:none;position:relative;z-index:1;-webkit-overflow-scrolling:touch}.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;white-space:nowrap;border:1.5px solid var(--ink);border-bottom:none;border-radius:12px 12px 0 0;padding:10px 14px 12px;margin-bottom:-1.5px;font:700 15px/1 var(--display);color:var(--ink);background:var(--c);cursor:pointer}
+.tab[aria-selected="true"]{padding-bottom:14px;position:relative;z-index:2}
+.panel{background:var(--c);border:1.5px solid var(--ink);border-radius:0 18px 18px 18px;padding:22px 20px;position:relative}
+.panel h3{font:800 24px/1.1 var(--display);letter-spacing:-.02em;margin:0 0 8px}
+.panel p{margin:0 0 14px;max-width:36em}
+.panel .field label{font-size:14px}
+.panel textarea{background:var(--sheet);border-color:transparent}
+.hint{font:20px/1.2 var(--hand);color:var(--ink);opacity:.8;margin:14px 0 0}
+.group-label{font:700 14px/1 var(--text);color:var(--muted);margin:18px 0 8px}
+
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--paper);padding:12px 18px;border-radius:999px;font:700 14px/1.2 var(--text);transition:.25s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.how{margin-top:40px;border-top:1.5px solid var(--ink);padding-top:22px}
+.how h2{font:800 22px/1.1 var(--display);margin:0 0 10px}
+.how ol{padding-left:20px;margin:0 0 16px}
+.how li{margin-bottom:6px}
+footer{margin-top:40px;color:var(--muted);font-size:13px}
+@media (max-width:420px){.tab{padding:9px 11px 11px;font-size:14px}.panel{padding:18px 16px}}
+
+.steps-list{margin:0;padding-left:22px}
+.steps-list li{margin-bottom:8px}
+.note{font-size:14px;color:var(--muted);margin:10px 0 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:420px){.grid2{grid-template-columns:1fr}}
+.reach{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.reach input{padding:9px 6px;text-align:center;font-size:15px}
+@media (max-width:420px){.reach{grid-template-columns:repeat(5,1fr)}.reach input{font-size:14px;padding:8px 2px}}
+.avg{display:flex;align-items:baseline;gap:10px;margin:14px 0 0;font:700 15px/1.2 var(--text)}
+.avg b{font:900 34px/1 var(--display);letter-spacing:-.02em}
+.formula{font:20px/1.2 var(--hand);margin:6px 0 14px}
+.pointa{background:var(--sheet);border:1.5px solid var(--ink);border-radius:18px;padding:22px 20px;position:relative}
+.pointa h3{font:900 clamp(34px,10vw,52px)/.95 var(--display);letter-spacing:-.03em;margin:0 0 4px}
+.pointa .date{font:22px/1 var(--hand);color:var(--accent);margin:0 0 16px}
+.stat{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:9px 0;border-top:1px solid var(--line);font-size:15px}
+.stat b{font:800 18px/1.2 var(--display);text-align:right}
+.tip{background:var(--t-powder);border-radius:14px;padding:14px 16px;margin-top:16px;font-size:15px}
+.tip strong{font-family:var(--display)}
+/* ===== Стиль «Метод» ===== */
+:root{
+  --paper:#FBEDEA; --sheet:#FFFFFF; --ink:#2E0F12; --muted:#7E5F60; --line:#EED9D6;
+  --accent:#C8104F; --accent-2:#E3165E; --accent-ink:#FFFFFF; --mark:#F7C6D4;
+  --lil:#B565D8; --oli:#94901F; --beige:#EDDCC6;
+  --t-peach:#FFE3EC; --t-powder:#F3E6FA; --t-beige:#EDDCC6; --t-grey:#F1EFD6;
+  --display:"Playfair Display","PT Serif",Georgia,serif;
+  --text:"Golos Text","Segoe UI",system-ui,sans-serif;
+  --hand:"Marck Script","Segoe Script",cursive;
+  --shadow:0 8px 20px rgba(46,15,18,.08);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#1F1013; --sheet:#2C181C; --ink:#FBEDEA; --muted:#CDB0B4; --line:#4A2A30;
+    --accent:#F0457E; --accent-2:#F0457E; --mark:#6E2238;
+    --t-peach:#4A2030; --t-powder:#3D2648; --t-beige:#4A3B2C; --t-grey:#3C3A20;
+    --shadow:0 8px 20px rgba(0,0,0,.35);
+  }
+}
+body{background:var(--paper);font-family:var(--text)}
+.brand{font:700 12px/1 var(--text);letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.brand b{font:800 12px/1 var(--text);letter-spacing:.22em;color:var(--accent)}
+.hero h1,h1{font-family:var(--display);font-weight:600;letter-spacing:-.02em;line-height:.95}
+.hero h1 span:last-child{color:var(--accent)}
+.step h2,h2,.panel h3,.folder h3,.pointa h3,.how h2{font-family:var(--display);font-weight:600;letter-spacing:-.01em}
+.mk{background:none;color:var(--accent);font-weight:700;padding:0}
+.belief{color:var(--accent)}
+.num{border:none;background:var(--accent);color:#fff;font-family:var(--text);font-weight:800;box-shadow:0 0 0 6px var(--t-peach)}
+.sheet,.pointa{background:var(--sheet);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}
+textarea,input{border-color:var(--line);border-radius:14px;background:var(--sheet);font-family:var(--text)}
+details.paste{border-color:var(--mark);border-radius:14px}
+/* кнопки */
+button,.btn,a.btn,button.btn{font-family:var(--text);border-color:var(--accent);color:var(--accent)}
+.btn-main,.btn.main{background:linear-gradient(180deg,var(--accent-2),var(--accent));border-color:transparent;color:#fff;box-shadow:0 8px 18px rgba(200,16,79,.28)}
+.link{color:var(--muted)}
+/* папки → таблетки + карточка */
+.tabs{gap:8px;padding:2px 2px 12px}
+.tab{border:1px solid var(--line);border-radius:999px;margin:0;padding:10px 16px;background:var(--sheet);font:700 14px/1 var(--text);color:var(--ink)}
+.tab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:#fff;padding-bottom:10px}
+.panel{background:var(--sheet)!important;border:1px solid var(--line);border-top:5px solid var(--accent);border-radius:20px;box-shadow:var(--shadow)}
+.panel textarea,.panel input{background:var(--paper);border-color:var(--line)}
+.hint{color:var(--accent)}
+.toast{background:var(--ink);font-family:var(--text)}
+.how{border-top:1px solid var(--line)}
+/* метки разрядкой */
+.count,.res-top,.group-label,.meter{font:800 12px/1 var(--text);letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.meter{letter-spacing:.1em}
+.bar{background:var(--t-peach)}
+.bar i{background:linear-gradient(90deg,var(--lil),var(--accent))}
+/* игра */
+.rounds{gap:8px;margin:24px 0 12px}
+.r{border:1px solid var(--line);border-radius:999px;margin:0;padding:9px 12px;background:var(--sheet);opacity:1;color:var(--muted);font:700 13px/1 var(--text);text-align:center}
+.r.done{background:var(--t-peach);color:var(--accent);border-color:transparent}
+.r.on{background:var(--accent);color:#fff;border-color:var(--accent);padding-bottom:9px}
+.card,.card.flat{background:var(--sheet)!important;border:1px solid var(--line);border-top:5px solid var(--accent);border-radius:20px;box-shadow:var(--shadow);margin-top:0}
+.card.flat{margin-top:24px}
+.opt{border:1px solid var(--line);border-radius:16px;background:var(--paper);font-family:var(--text)}
+.opt .k{border:none;background:var(--sheet);color:var(--accent)}
+.opt.sel{background:var(--accent);border-color:var(--accent)}
+.opt.sel .k{background:rgba(255,255,255,.2);color:#fff}
+.chip{border:1px solid var(--line);background:var(--sheet);font-family:var(--text)}
+.chip.sel{background:var(--accent);border-color:var(--accent);color:#fff}
+.hand{color:var(--accent)}
+.blog-about{font-family:var(--display);font-weight:600}
+.folder{margin-top:22px}
+.folder .tab{background:none;border:none;padding:0 0 8px;margin:0;font:800 12px/1 var(--text);letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.folder .body{background:var(--sheet);border:1px solid var(--line);border-left:6px solid var(--lil);border-radius:20px;box-shadow:var(--shadow)}
+.folder .do{color:var(--accent)}
+/* точка А */
+.formula{color:var(--accent)}
+.avg b{font-family:var(--display);color:var(--accent)}
+.stat b{font-family:var(--display);font-weight:600}
+.tip{background:var(--t-powder);border-left:6px solid var(--lil);border-radius:16px}
+.tip strong{font-family:var(--display)}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand"><b>Нейронки PRO</b><span>Контент-профи 12.0</span></div>
+
+  <header class="hero">
+    <h1><span>Точка</span><span>А</span></h1>
+    <div class="belief">в маркетинге нет<br>твоего мнения
+      <svg viewBox="0 0 400 70" preserveAspectRatio="none" aria-hidden="true"><path d="M30 12 C 140 -4, 330 0, 388 22 C 404 40, 370 62, 220 64 C 90 66, 4 58, 8 34 C 10 18, 60 8, 120 6"/></svg>
+    </div>
+    <p class="lead">Контент оценивают цифрами: охватами, реакциями, деньгами. Сегодня ты фиксируешь, <span class="mk">откуда стартуешь</span>, чтобы через несколько недель увидеть рост своими глазами, а не «кажется, что-то поменялось».</p>
+  </header>
+
+  <section class="step" aria-labelledby="s1">
+    <div class="step-head"><div class="num">1</div><div><h2 id="s1">Включи статистику</h2><p class="sub">Без неё цифр просто не видно</p></div></div>
+    <div class="folders">
+      <div class="tabs" role="tablist" id="ptabs"></div>
+      <div class="panel" role="tabpanel" id="ppanel" tabindex="0"></div>
+    </div>
+  </section>
+
+  <section class="step" aria-labelledby="s2">
+    <div class="step-head"><div class="num">2</div><div><h2 id="s2">Сделай скрин «до»</h2><p class="sub">Шапка профиля и первые ряды ленты</p></div></div>
+    <div class="sheet">
+      <p style="margin:0">Сохрани скрин в отдельный альбом «Контент-профи». Это твоя точка А в картинке. В конце курса сделаешь такой же и положишь рядом.</p>
+    </div>
+  </section>
+
+  <section class="step" aria-labelledby="s3">
+    <div class="step-head"><div class="num">3</div><div><h2 id="s3">Посчитай стартовые цифры</h2><p class="sub">По главной площадке. Нет цифры, ставь 0: это тоже честный старт</p></div></div>
+    <div class="sheet">
+      <div class="field"><label for="plat">Главная площадка</label><input id="plat" data-k="plat" placeholder="Instagram"></div>
+      <div class="grid2">
+        <div class="field"><label for="subs">Подписчиков</label><input id="subs" data-k="subs" inputmode="numeric" placeholder="0"></div>
+        <div class="field"><label for="clients">Клиентов из блога за месяц</label><input id="clients" data-k="clients" inputmode="numeric" placeholder="0"></div>
+        <div class="field"><label for="money">Денег из блога за месяц, ₽</label><input id="money" data-k="money" inputmode="numeric" placeholder="0"></div>
+        <div class="field"><label for="prod">Что приносит деньги</label><input id="prod" data-k="prod" placeholder="Консультации"></div>
+      </div>
+    </div>
+    <div class="folders" style="margin-top:22px">
+      <div class="tabs" role="tablist" id="ftabs"></div>
+      <div class="panel" role="tabpanel" id="fpanel" tabindex="0"></div>
+    </div>
+  </section>
+
+  <section class="step" aria-labelledby="s4">
+    <div class="step-head"><div class="num">4</div><div><h2 id="s4">Твоя карточка</h2><p class="sub">Сохрани скрин и отправь куратору вместе со скрином «до»</p></div></div>
+    <div class="pointa" id="card"></div>
+    <div id="tip"></div>
+    <div class="row" style="margin-top:16px">
+      <button type="button" class="btn-main" id="toProducer">Отнести цифры ИИ-продюсеру</button>
+      <button type="button" id="copy">Скопировать цифры</button>
+    </div>
+    <p class="note">Цифры хранятся только в этом браузере. Скопируй их в задание урока, чтобы они остались у куратора.</p>
+  </section>
+
+  <section class="how">
+    <h2>Что дальше</h2>
+    <ol>
+      <li>Нажми «Отнести цифры ИИ-продюсеру» и напиши ему «Цифры». Он подскажет одну главную зону роста.</li>
+      <li>Отправь куратору скрин «до» и карточку.</li>
+      <li>Каждую неделю смотри те же цифры. Урок «Твой личный прогресс» откроется позже, туда перенесёшь замеры.</li>
+    </ol>
+  </section>
+
+  <footer>Контент-профи · Школа по маркетингу и нейросетям<p style="margin:8px 0 0;font-size:12px">*Instagram принадлежит компании Meta, признанной экстремистской и запрещённой в РФ.</p></footer>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+var PRODUCER_URL = "ii-prodyuser.html";
+var PRODUCER_KEY = "kp-ii-prodyuser-v1";
+var GAME_KEY = "kp-raspakovka-v1";
+var KEY = "kp-tochka-a-v1";
+
+var PLATS = [
+  {id:"ig", name:"Instagram", c:"var(--t-peach)", html:'<h3>Instagram</h3><ol class="steps-list"><li>Профиль → меню → <b>Настройки и действия</b>.</li><li><b>Тип аккаунта и инструменты</b> → <b>Переключиться на профессиональный аккаунт</b>. Выбери «Автор» или «Бизнес».</li><li>Статистика появится в <b>профессиональной панели</b> в профиле. У каждого рилс и поста есть кнопка «Статистика»: там охват и просмотры.</li></ol><p class="note">Статистика собирается с момента переключения. Названия кнопок иногда меняются, ищи похожие.</p>'},
+  {id:"tg", name:"Telegram", c:"var(--t-powder)", html:'<h3>Telegram-канал</h3><ol class="steps-list"><li>Просмотры видны под каждым постом: это и есть охват.</li><li>Подробная статистика в профиле канала, когда она открылась для твоего канала.</li><li>Для расчёта возьми просмотры последних 10 постов.</li></ol>'},
+  {id:"vk", name:"ВКонтакте", c:"var(--t-beige)", html:'<h3>ВКонтакте</h3><ol class="steps-list"><li>В сообществе открой <b>Управление</b> → <b>Статистика</b>.</li><li>Охват каждой записи и клипа видно под ней или в статистике записи.</li><li>Для расчёта возьми последние 10 записей или клипов.</li></ol>'},
+  {id:"ai", name:"Через нейросеть", c:"var(--t-grey)", html:'<h3>Пусть считает нейросеть</h3><ol class="steps-list"><li>Сделай скрины статистики последних 10 рилс или постов.</li><li>Открой ИИ-продюсера, напиши «Цифры» и прикрепи скрины.</li><li>Он сам посчитает средний охват и соберёт точку А. Тебе останется перенести числа сюда.</li></ol>'}
+];
+var FORMATS = [
+  {id:"reels", name:"Рилс", c:"var(--t-peach)"},
+  {id:"posts", name:"Посты и карусели", c:"var(--t-powder)"},
+  {id:"stories", name:"Сторис", c:"var(--t-beige)"}
+];
+var HER = {
+  alice:{name:"Алиса", look:"сколько единиц контента выходит в неделю. Твоя первая победа: выходит регулярно"},
+  rapunzel:{name:"Рапунцель", look:"средний охват рилс и подписчиков. Сторис пока не главное"},
+  cinderella:{name:"Золушка", look:"клиентов и деньги из блога, а не охваты"},
+  vasilisa:{name:"Василиса Премудрая", look:"что даёт клиентов и деньги с наименьшими затратами. Остальное кандидат на выход"}
+};
+
+var st = {k:{}, f:{reels:{w:"",r:[]},posts:{w:"",r:[]},stories:{w:"",r:[]}}, pt:"ig", ft:"reels"};
+try { var s = JSON.parse(localStorage.getItem(KEY)||"null"); if (s && s.k) st = s; } catch(e){}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(st)); }catch(e){} }
+
+function num(x){ var n = parseFloat(String(x||"").replace(/\s/g,"").replace(",", ".")); return isNaN(n) ? null : n; }
+function fmt(n){ return n===null ? "—" : Math.round(n).toLocaleString("ru-RU"); }
+function avg(id){ var r = (st.f[id].r||[]).map(num).filter(function(v){return v!==null;}); return r.length ? r.reduce(function(a,b){return a+b;},0)/r.length : null; }
+function cnt(id){ return (st.f[id].r||[]).map(num).filter(function(v){return v!==null;}).length; }
+
+function folder(tabsId, panelId, list, key, draw){
+  var tb = document.getElementById(tabsId);
+  list.forEach(function(t){
+    var b = document.createElement("button"); b.type="button"; b.className="tab"; b.setAttribute("role","tab");
+    b.id = tabsId+"_"+t.id; b.style.setProperty("--c", t.c); b.textContent = t.name;
+    b.onclick = function(){ st[key] = t.id; save(); show(); };
+    tb.appendChild(b);
+  });
+  function show(){
+    var cur = list.filter(function(t){return t.id===st[key];})[0] || list[0];
+    list.forEach(function(t){ document.getElementById(tabsId+"_"+t.id).setAttribute("aria-selected", t.id===cur.id?"true":"false"); });
+    var p = document.getElementById(panelId); p.style.setProperty("--c", cur.c); p.setAttribute("aria-labelledby", tabsId+"_"+cur.id);
+    draw(p, cur);
+  }
+  show();
+}
+
+folder("ptabs","ppanel",PLATS,"pt",function(p,t){ p.innerHTML = t.html; });
+
+folder("ftabs","fpanel",FORMATS,"ft",function(p,t){
+  var d = st.f[t.id];
+  var h = '<h3>'+t.name+'</h3>' +
+    '<div class="field"><label for="w_'+t.id+'">Сколько штук в неделю</label><input id="w_'+t.id+'" inputmode="numeric" placeholder="0" value="'+(d.w||"")+'"></div>' +
+    '<div class="field"><label>Охват последних 10'+(t.id==="stories"?" сторис":"")+'</label><div class="reach">';
+  for (var i=0;i<10;i++) h += '<input inputmode="numeric" aria-label="Охват '+(i+1)+'" placeholder="'+(i+1)+'" data-i="'+i+'" value="'+((d.r||[])[i]||"")+'">';
+  h += '</div></div><p class="formula">средний охват = (охват 1 + … + охват 10) ÷ 10</p>' +
+    '<div class="avg">Средний охват: <b id="avg_'+t.id+'">'+fmt(avg(t.id))+'</b></div>';
+  p.innerHTML = h;
+  document.getElementById("w_"+t.id).oninput = function(e){ d.w = e.target.value; save(); card(); };
+  p.querySelectorAll("[data-i]").forEach(function(inp){
+    inp.oninput = function(){ d.r = d.r||[]; d.r[+inp.getAttribute("data-i")] = inp.value; save();
+      document.getElementById("avg_"+t.id).textContent = fmt(avg(t.id)); card(); };
+  });
+});
+
+document.querySelectorAll("[data-k]").forEach(function(el){
+  var k = el.getAttribute("data-k"); el.value = st.k[k]||"";
+  el.oninput = function(){ st.k[k] = el.value; save(); card(); };
+});
+
+if (!st.date){ st.date = new Date().toLocaleDateString("ru-RU"); save(); }
+
+function heroine(){
+  try {
+    var g = JSON.parse(localStorage.getItem(GAME_KEY)||"null"); if (!g || !g.a) return null;
+    var sc = {alice:0,rapunzel:0,cinderella:0,vasilisa:0}; ["h1","h2","h3"].forEach(function(k){ if (g.a[k]) sc[g.a[k]]++; });
+    var best = g.a.h2 || null, max = -1;
+    ["h2","h1","h3"].forEach(function(k){ var v=g.a[k]; if (v && sc[v]>max){ max=sc[v]; best=v; } });
+    return best;
+  } catch(e){ return null; }
+}
+
+function rows(){
+  var k = st.k, R = [];
+  R.push(["Площадка", k.plat||"—"]);
+  R.push(["Подписчиков", fmt(num(k.subs))]);
+  R.push(["Клиентов из блога в месяц", fmt(num(k.clients))]);
+  R.push(["Денег из блога в месяц", num(k.money)===null ? "—" : fmt(num(k.money))+" ₽"]);
+  if (k.prod) R.push(["Что приносит деньги", k.prod]);
+  FORMATS.forEach(function(f){
+    var w = num(st.f[f.id].w), a = avg(f.id);
+    if (w===null && a===null) return;
+    R.push([f.name+": в неделю / средний охват", fmt(w)+" / "+fmt(a)+(a!==null && cnt(f.id)<10 ? " (по "+cnt(f.id)+")" : "")]);
+  });
+  return R;
+}
+function esc(x){ return String(x).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
+function card(){
+  document.getElementById("card").innerHTML = '<h3>Моя точка А</h3><p class="date">'+st.date+'</p>' +
+    rows().map(function(r){ return '<div class="stat"><span>'+esc(r[0])+'</span><b>'+esc(r[1])+'</b></div>'; }).join("");
+  var h = heroine();
+  document.getElementById("tip").innerHTML = h ? '<div class="tip"><strong>Ты '+HER[h].name+'.</strong> Главное для тебя сейчас: '+HER[h].look+'.</div>' : "";
+}
+card();
+
+function text(){ return "МОИ СТАРТОВЫЕ ЦИФРЫ (точка А, " + st.date + "):\n" + rows().map(function(r){ return "— " + r[0] + ": " + r[1]; }).join("\n"); }
+
+var toastT;
+function toast(m){ var t=document.getElementById("toast"); t.textContent=m; t.classList.add("on"); clearTimeout(toastT); toastT=setTimeout(function(){t.classList.remove("on");},2600); }
+function copy(txt, msg){
+  function fb(){ var ta=document.createElement("textarea"); ta.value=txt; ta.style.position="fixed"; ta.style.opacity="0"; document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); toast(msg); }catch(e){ toast("Не получилось скопировать. Выдели текст вручную"); } document.body.removeChild(ta); }
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(txt).then(function(){toast(msg);}, fb); else fb();
+}
+document.getElementById("copy").onclick = function(){ copy(text(), "Цифры скопированы"); };
+document.getElementById("toProducer").onclick = function(){
+  var t = text();
+  try {
+    var ps = JSON.parse(localStorage.getItem(PRODUCER_KEY)||"{}") || {};
+    var line = t.replace(/\n/g," ");
+    if ((ps.pasted||"").trim()){
+      ps.pasted = ps.pasted.replace(/\n?МОИ СТАРТОВЫЕ ЦИФРЫ[^\n]*(\n— [^\n]*)*/g, "").trim() + "\n" + t;
+    } else { ps.f_numbers = line; }
+    localStorage.setItem(PRODUCER_KEY, JSON.stringify(ps));
+  } catch(e){}
+  copy(t, "Цифры переданы продюсеру и скопированы");
+  setTimeout(function(){ window.open(PRODUCER_URL, "_blank", "noopener"); }, 500);
+};
+</script>
+</body>
+</html>
