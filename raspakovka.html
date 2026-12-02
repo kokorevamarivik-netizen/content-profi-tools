@@ -269,6 +269,7 @@ function render(){
 }
 function go(d){ st.step = Math.max(0, st.step + d); render(); window.scrollTo(0,0); }
 
+function done(){ return Q.every(function(q){ return st.a[q.id]; }); }
 function intro(){
   app.innerHTML =
     '<div class="card flat" style="--c:var(--sheet)">' +
@@ -277,10 +278,13 @@ function intro(){
       '<p class="lead">Три раунда, 5 минут. На выходе <span class="mk">карточка: кто ты, для кого и куда идёт твой блог</span>, и паспорт для ИИ-продюсера.</p>' +
       '<div class="nav"><button class="btn main" id="start">Начать</button>' +
       (st.a.type ? '<button class="link" id="reset">Пройти заново</button>' : '') + '</div>' +
+      (done() ? '<div class="nav" style="margin-top:10px"><button class="btn" id="mycard">Открыть мою карточку</button></div>' : '') +
     '</div>';
   document.getElementById("start").onclick = function(){ go(1); };
+  var mc = document.getElementById("mycard");
+  if (mc) mc.onclick = function(){ st.step = 1 + Q.length + FORM_STEPS.length; render(); window.scrollTo(0,0); };
   var r = document.getElementById("reset");
-  if (r) r.onclick = function(){ st = {step:1, a:{}, f:{}, plat:[]}; render(); };
+  if (r) r.onclick = function(){ if (!confirm("Ответы и тексты сотрутся. Пройти заново?")) return; st = {step:1, a:{}, f:{}, plat:[]}; render(); };
 }
 
 function question(q, qi){
